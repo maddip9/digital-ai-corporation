@@ -1,0 +1,12 @@
+Susun strategi peluncuran Digital AI Corporation dengan modal minimal, identifikasi peluang bisnis digital, tentukan target pasar, dan buat rencana operasional 30 hari.
+.github/workflows/company.ymlname: Digital AI Corporation
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test infrastructure
+        run: echo "Digital AI Corporation - Online"
