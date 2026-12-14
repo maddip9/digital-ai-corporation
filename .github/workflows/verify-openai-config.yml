@@ -1,0 +1,32 @@
+name: Verify OpenAI Actions configuration
+
+on:
+  push:
+    branches:
+      - codex/check-openai-actions-config
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify OPENAI_API_KEY is set
+        env:
+          KEY_PRESENT: ${{ secrets.OPENAI_API_KEY != '' }}
+        run: |
+          if [[ "$KEY_PRESENT" != "true" ]]; then
+            echo "::error::OPENAI_API_KEY is missing or empty."
+            exit 1
+          fi
+          echo "OPENAI_API_KEY is present."
+      - name: Verify OPENAI_MODEL exactly matches gpt-6-luna
+        if: ${{ always() }}
+        env:
+          CONFIGURED_MODEL: ${{ vars.OPENAI_MODEL }}
+        run: |
+          if [[ "$CONFIGURED_MODEL" != "gpt-6-luna" ]]; then
+            echo "::error::OPENAI_MODEL is missing or differs from gpt-6-luna."
+            exit 1
+          fi
+          echo "OPENAI_MODEL matches gpt-6-luna."
