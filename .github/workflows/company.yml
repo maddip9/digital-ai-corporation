@@ -1,12 +1,60 @@
-
 name: Digital AI Corporation
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      goal:
+        description: Tujuan untuk siklus live
+        type: string
+        required: false
+      live:
+        description: Jalankan OpenAI API berbayar setelah pengujian mock lulus
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
-  test:
+  mock:
     runs-on: ubuntu-latest
     steps:
-      - name: Test infrastructure
-        run: echo "Digital AI Corporation - Online"
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.10'
+      - name: Uji delapan agen tanpa API
+        run: python -m unittest discover -s tests -v
+
+  live:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.live }}
+    needs: mock
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -r requirements.txt
+      - name: Jalankan siklus live
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          COMPANY_GOAL: ${{ inputs.goal }}
+        run: |
+          if [[ -z "${OPENAI_API_KEY//[[:space:]]/}" || -z "${OPENAI_MODEL//[[:space:]]/}" || -z "${COMPANY_GOAL//[[:space:]]/}" ]]; then
+            echo "::error::Isi goal, secret OPENAI_API_KEY, dan variable OPENAI_MODEL sebelum menjalankan mode live."
+            exit 1
+          fi
+          python main.py -- "$COMPANY_GOAL"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: company-report
+          path: latest_report.md
+          if-no-files-found: error

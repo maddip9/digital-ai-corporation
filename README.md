@@ -7,5 +7,20 @@ Python 3.10+, `pip install -r requirements.txt`. Atur environment variable OPENA
 Jalankan `python main.py "Riset peluang bisnis digital dengan modal minimum"`.
 Laporan tersimpan di company.db dan latest_report.md. Jika panggilan gagal, siklus berhenti dan laporan yang sudah tersimpan tetap ada. Setiap siklus baru tidak otomatis membaca siklus sebelumnya. Semua hasil merupakan draf untuk diperiksa Owner.
 
+## Pengujian tanpa API
+
+Jalankan `python -m unittest discover -s tests -v` dari root repositori.
+Tes menjalankan CLI dengan prompt dari `prompts/`, memverifikasi sembilan panggilan mock
+untuk delapan agen, dan memeriksa laporan di SQLite dan Markdown. Mode ini tidak
+memerlukan SDK OpenAI ataupun kunci API.
+
 ## GitHub Actions
-Buat repositori private kosong, unggah isi folder termasuk .github/workflows/company.yml. Di Settings > Secrets and variables > Actions, buat secret OPENAI_API_KEY dan variable OPENAI_MODEL. Di Actions > Digital AI Corporation > Run workflow, masukkan goal. Live=false hanya memeriksa sintaks dan jumlah prompt; live=true menjalankan sembilan panggilan API yang dapat berbayar. Unduh company-report dari halaman run. Database tidak dipulihkan otomatis antar-run. Tidak ada jadwal otomatis sampai Owner menyetujui biaya dan jadwal.
+
+- Push ke `main` menjalankan tes mock otomatis. Untuk menjalankannya secara manual,
+  buka **Actions → Digital AI Corporation → Run workflow** dan biarkan `live` nonaktif.
+- Untuk menjalankan API, buat secret `OPENAI_API_KEY` dan variable `OPENAI_MODEL` di
+  **Settings → Secrets and variables → Actions**. Isi `goal` dan aktifkan `live`
+  saat menjalankan workflow secara manual. Setelah tes mock lulus, mode live menjalankan
+  sembilan panggilan API yang dapat berbayar.
+- Unduh laporan mode live dari artefak `company-report` di halaman run.
+  Database tidak dipulihkan otomatis antar-run.
